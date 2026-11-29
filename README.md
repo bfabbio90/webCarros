@@ -1,64 +1,167 @@
 # 🚗 WebCarros
 
-Este projeto foi uma excelente oportunidade para aprofundar meus conhecimentos em tecnologias fullstack, trabalhando desde o desenvolvimento do frontend até a integração com o backend, do zero.
+Catálogo de veículos novos e seminovos onde usuários autenticados podem anunciar, visualizar e excluir carros. O projeto foi desenvolvido do zero para aprofundar conhecimentos fullstack, indo do frontend em **React + TypeScript** até a integração com o **Firebase** como backend.
 
-WebCarros é um sistema de catálogo de veículos, desenvolvido com React.js no frontend e Firebase no backend. O objetivo da plataforma é permitir que os usuários visualizem, cadastrem, editem e excluam anúncios de carros.
+> ⚠️ Projeto fictício, criado para fins de estudo e portfólio.
 
-## 🔧 Tecnologias utilizadas
+## ✨ Funcionalidades
 
-- **React.js** – Biblioteca JavaScript para construção da interface
-- **HTML5** – Linguagem de marcação para estruturação da página
-- **CSS** – Estilização em cascata
-- **TypeScript** – Superset do JavaScript com tipagem estática
-- **Tailwind CSS** – Framework utilitário para CSS
-- **Firebase Firestore** – Banco de dados NoSQL para armazenamento dos veículos
-- **Firebase Storage** – Armazenamento das imagens dos veículos
-- **React Router** – Gerenciamento de rotas e navegação entre páginas
-- **React Hook Form** – Gerenciamento de formulários no React
-- **Context API** – Gerenciamento global de estados (usuários, autenticação)
-- **Autenticação Firebase** – Login e logout de usuários
+- Cadastro e login de usuários com Firebase Authentication
+- Listagem pública dos carros anunciados, ordenados pelos mais recentes
+- Busca de carros pelo nome
+- Página de detalhes com galeria de fotos (Swiper) e contato direto via WhatsApp
+- Painel do usuário (rota protegida) com seus anúncios
+- Cadastro de anúncios com upload de imagens para o Firebase Storage
+- Exclusão de anúncios (somente pelo proprietário), removendo também as imagens
+- Validação de formulários com React Hook Form + Zod
+- Notificações com React Hot Toast
+- Layout responsivo com Tailwind CSS
 
-## 🚀 Funcionalidades
+## 🔧 Tecnologias
 
-- Cadastro e login de usuários com autenticação via Firebase
-- Listagem de carros disponíveis no catálogo
-- Cadastro de novos anúncios com upload de imagens
-- Edição e exclusão de anúncios (somente para o proprietário do anúncio)
-- Filtros de busca para facilitar a navegação entre os veículos
-- Design responsivo para dispositivos móveis e desktops
+| Camada | Tecnologias |
+| --- | --- |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4 |
+| Rotas | React Router 7 |
+| Formulários | React Hook Form, Zod |
+| Backend (BaaS) | Firebase Authentication, Cloud Firestore, Cloud Storage |
+| UI | Swiper, React Icons, React Hot Toast |
+| Deploy | Docker (multi-stage) + Nginx |
 
-## ▶️ Como executar o projeto
+## 📁 Estrutura de pastas
+
+```
+webCarros/
+├── public/                  # Arquivos estáticos (favicon)
+├── src/
+│   ├── assets/              # Imagens (logo)
+│   ├── components/          # Componentes reutilizáveis
+│   │   ├── container/
+│   │   ├── dashboardHeader/
+│   │   ├── header/
+│   │   ├── input/
+│   │   └── layout/
+│   ├── contexts/            # AuthContext (estado global de autenticação)
+│   ├── pages/               # Páginas da aplicação
+│   │   ├── car/             # Detalhes do carro
+│   │   ├── dashboard/       # Painel do usuário + cadastro (new/)
+│   │   ├── home/
+│   │   ├── login/
+│   │   └── register/
+│   ├── routes/              # Rota privada
+│   ├── services/            # Conexão com o Firebase
+│   ├── types/               # Tipagens compartilhadas
+│   ├── utils/               # Funções auxiliares
+│   ├── App.tsx              # Definição das rotas
+│   └── main.tsx             # Ponto de entrada
+├── .env.example             # Modelo das variáveis de ambiente
+├── Dockerfile
+├── nginx.conf
+└── package.json
+```
+
+## ⚙️ Pré-requisitos
+
+- [Node.js](https://nodejs.org/) 20+
+- Um projeto no [Firebase](https://console.firebase.google.com/) com **Authentication (e-mail/senha)**, **Firestore** e **Storage** ativados
+- (Opcional) [Docker](https://www.docker.com/)
+
+## ▶️ Como executar
 
 1. Clone o repositório:
 
+   ```bash
+   git clone https://github.com/bfabbio90/webCarros.git
+   cd webCarros
+   ```
+
+2. Instale as dependências:
+
+   ```bash
+   npm install
+   ```
+
+3. Configure as variáveis de ambiente copiando o modelo e preenchendo com os dados do seu app web no Firebase (*Configurações do projeto > Seus apps*):
+
+   ```bash
+   cp .env.example .env
+   ```
+
+4. Rode em modo de desenvolvimento:
+
+   ```bash
+   npm run dev
+   ```
+
+   A aplicação ficará disponível em `http://localhost:5173`.
+
+### Scripts disponíveis
+
+| Comando | Descrição |
+| --- | --- |
+| `npm run dev` | Inicia o servidor de desenvolvimento |
+| `npm run build` | Verifica os tipos e gera o build de produção em `dist/` |
+| `npm run preview` | Serve localmente o build de produção |
+| `npm run lint` | Executa o ESLint |
+
+## 🐳 Docker
+
+O `Dockerfile` usa um build multi-stage: o Node.js compila a aplicação e o Nginx serve os arquivos estáticos (com fallback para o `index.html`, necessário para as rotas do React Router).
+
+Como o Vite embute as variáveis no momento do build, passe-as como `--build-arg`:
+
 ```bash
-git clone https://github.com/seu-usuario/webcarros.git
+docker build -t webcarros \
+  --build-arg VITE_FIREBASE_API_KEY=... \
+  --build-arg VITE_FIREBASE_AUTH_DOMAIN=... \
+  --build-arg VITE_FIREBASE_PROJECT_ID=... \
+  --build-arg VITE_FIREBASE_STORAGE_BUCKET=... \
+  --build-arg VITE_FIREBASE_MESSAGING_SENDER_ID=... \
+  --build-arg VITE_FIREBASE_APP_ID=... \
+  .
+
+docker run -p 8080:80 webcarros
 ```
 
-2. Navegue até o diretório do projeto:
+Acesse em `http://localhost:8080`.
 
-```bash
-cd Carros
+## 🔐 Segurança
+
+- O arquivo `.env` está no `.gitignore` e **nunca** deve ser versionado.
+- A configuração web do Firebase não é um segredo (ela vai para o navegador de qualquer forma). Quem protege os dados são as **Security Rules**. Sugestão de regras mínimas:
+
+**Firestore**
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /cars/{carId} {
+      allow read: if true;
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+  }
+}
 ```
 
-3. 🐳 Docker:
+**Storage**
 
-Este projeto utiliza Docker para criar um ambiente de produção com Node.js e Nginx. Siga os passos abaixo para clonar e executar o contêiner corretamente:
-
-Construa / 'bilde' a imagem:
-
-```docker
-docker build -t carros .
+```
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /images/{userId}/{imageId} {
+      allow read: if true;
+      allow create, update: if request.auth != null && request.auth.uid == userId
+                   && request.resource.size < 5 * 1024 * 1024
+                   && request.resource.contentType.matches('image/(jpeg|png)');
+      allow delete: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}
 ```
 
-Rode o contêiner:
+## 👤 Autor
 
-```docker
-docker run -p 8080:80 carros
-```
-
-4. Acesse a aplicação
-
-Abra o navegador e vá até:
-
-http://localhost:8080
+Desenvolvido por **Bruno Fabbio**. [GitHub](https://github.com/bfabbio90)
