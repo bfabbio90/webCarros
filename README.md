@@ -1,114 +1,75 @@
-# 🚗 WebCarros
+# WebCarros
 
-Catálogo de veículos novos e seminovos onde usuários autenticados podem anunciar, visualizar e excluir carros. O projeto foi desenvolvido do zero para aprofundar conhecimentos fullstack, indo do frontend em **React + TypeScript** até a integração com o **Firebase** como backend.
+Catálogo de carros novos e seminovos. Qualquer visitante pode navegar e buscar anúncios; usuários com conta podem publicar os próprios carros, com fotos, e removê-los depois. O frontend é feito em React com TypeScript e o Firebase cuida de autenticação, banco de dados e armazenamento das imagens.
 
-> ⚠️ Projeto fictício, criado para fins de estudo e portfólio.
+Projeto de estudo e portfólio. Os anúncios não são reais.
 
-## ✨ Funcionalidades
+## Funcionalidades
 
-- Cadastro e login de usuários com Firebase Authentication
-- Listagem pública dos carros anunciados, ordenados pelos mais recentes
-- Busca de carros pelo nome
-- Página de detalhes com galeria de fotos (Swiper) e contato direto via WhatsApp
-- Painel do usuário (rota protegida) com seus anúncios
-- Cadastro de anúncios com upload de imagens para o Firebase Storage
-- Exclusão de anúncios (somente pelo proprietário), removendo também as imagens
-- Validação de formulários com React Hook Form + Zod
-- Notificações com React Hot Toast
-- Layout responsivo com Tailwind CSS
+- Cadastro e login com e-mail e senha (Firebase Authentication)
+- Página inicial com os anúncios mais recentes e busca por nome
+- Página de detalhes com galeria de fotos e botão de contato pelo WhatsApp
+- Painel do usuário, acessível só com login, listando os próprios anúncios
+- Formulário de novo anúncio com upload de imagens JPEG ou PNG para o Cloud Storage
+- Exclusão de anúncio pelo dono, apagando também as imagens do Storage
+- Validação de formulários com React Hook Form e Zod
 
-## 🔧 Tecnologias
+## Tecnologias
 
-| Camada | Tecnologias |
-| --- | --- |
-| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4 |
-| Rotas | React Router 7 |
-| Formulários | React Hook Form, Zod |
-| Backend (BaaS) | Firebase Authentication, Cloud Firestore, Cloud Storage |
-| UI | Swiper, React Icons, React Hot Toast |
-| Deploy | Docker (multi-stage) + Nginx |
+- React 19, TypeScript e Vite
+- Tailwind CSS 4
+- React Router 7
+- React Hook Form e Zod
+- Firebase: Authentication, Cloud Firestore e Cloud Storage
+- Swiper, React Icons e React Hot Toast
+- Docker e Nginx para servir o build de produção
 
-## 📁 Estrutura de pastas
+## Estrutura
 
 ```
-webCarros/
-├── public/                  # Arquivos estáticos (favicon)
-├── src/
-│   ├── assets/              # Imagens (logo)
-│   ├── components/          # Componentes reutilizáveis
-│   │   ├── container/
-│   │   ├── dashboardHeader/
-│   │   ├── header/
-│   │   ├── input/
-│   │   └── layout/
-│   ├── contexts/            # AuthContext (estado global de autenticação)
-│   ├── pages/               # Páginas da aplicação
-│   │   ├── car/             # Detalhes do carro
-│   │   ├── dashboard/       # Painel do usuário + cadastro (new/)
-│   │   ├── home/
-│   │   ├── login/
-│   │   └── register/
-│   ├── routes/              # Rota privada
-│   ├── services/            # Conexão com o Firebase
-│   ├── types/               # Tipagens compartilhadas
-│   ├── utils/               # Funções auxiliares
-│   ├── App.tsx              # Definição das rotas
-│   └── main.tsx             # Ponto de entrada
-├── .env.example             # Modelo das variáveis de ambiente
-├── Dockerfile
-├── nginx.conf
-└── package.json
+src/
+├── assets/       logo
+├── components/   container, header, dashboardHeader, input, layout
+├── contexts/     AuthContext (usuário logado)
+├── pages/        home, car, login, register, dashboard, dashboard/new
+├── routes/       rota privada
+├── services/     conexão com o Firebase
+├── types/        tipos compartilhados
+├── utils/        funções auxiliares
+├── App.tsx       definição das rotas
+└── main.tsx      ponto de entrada
 ```
 
-## ⚙️ Pré-requisitos
+## Rodando localmente
 
-- [Node.js](https://nodejs.org/) 20+
-- Um projeto no [Firebase](https://console.firebase.google.com/) com **Authentication (e-mail/senha)**, **Firestore** e **Storage** ativados
-- (Opcional) [Docker](https://www.docker.com/)
+Requisitos: Node.js 20 ou superior e um projeto no [Firebase](https://console.firebase.google.com/) com Authentication (provedor e-mail/senha), Firestore e Storage ativados.
 
-## ▶️ Como executar
+```bash
+git clone https://github.com/bfabbio90/webCarros.git
+cd webCarros
+npm install
+cp .env.example .env
+```
 
-1. Clone o repositório:
+Preencha o `.env` com a configuração do app web do Firebase (Configurações do projeto > Seus apps) e inicie o servidor de desenvolvimento:
 
-   ```bash
-   git clone https://github.com/bfabbio90/webCarros.git
-   cd webCarros
-   ```
+```bash
+npm run dev
+```
 
-2. Instale as dependências:
+A aplicação abre em `http://localhost:5173`.
 
-   ```bash
-   npm install
-   ```
+Outros scripts:
 
-3. Configure as variáveis de ambiente copiando o modelo e preenchendo com os dados do seu app web no Firebase (*Configurações do projeto > Seus apps*):
+- `npm run build`: checa os tipos e gera o build em `dist/`
+- `npm run preview`: serve o build localmente
+- `npm run lint`: roda o ESLint
 
-   ```bash
-   cp .env.example .env
-   ```
+## Docker
 
-4. Rode em modo de desenvolvimento:
+O `Dockerfile` compila a aplicação com Node e serve os arquivos estáticos com Nginx. O `nginx.conf` redireciona qualquer rota para o `index.html`, o que permite recarregar páginas internas sem erro 404.
 
-   ```bash
-   npm run dev
-   ```
-
-   A aplicação ficará disponível em `http://localhost:5173`.
-
-### Scripts disponíveis
-
-| Comando | Descrição |
-| --- | --- |
-| `npm run dev` | Inicia o servidor de desenvolvimento |
-| `npm run build` | Verifica os tipos e gera o build de produção em `dist/` |
-| `npm run preview` | Serve localmente o build de produção |
-| `npm run lint` | Executa o ESLint |
-
-## 🐳 Docker
-
-O `Dockerfile` usa um build multi-stage: o Node.js compila a aplicação e o Nginx serve os arquivos estáticos (com fallback para o `index.html`, necessário para as rotas do React Router).
-
-Como o Vite embute as variáveis no momento do build, passe-as como `--build-arg`:
+O Vite embute as variáveis de ambiente durante o build, então elas precisam ser passadas como `--build-arg`:
 
 ```bash
 docker build -t webcarros \
@@ -123,14 +84,13 @@ docker build -t webcarros \
 docker run -p 8080:80 webcarros
 ```
 
-Acesse em `http://localhost:8080`.
+Depois acesse `http://localhost:8080`.
 
-## 🔐 Segurança
+## Regras de segurança do Firebase
 
-- O arquivo `.env` está no `.gitignore` e **nunca** deve ser versionado.
-- A configuração web do Firebase não é um segredo (ela vai para o navegador de qualquer forma). Quem protege os dados são as **Security Rules**. Sugestão de regras mínimas:
+O `.env` fica fora do repositório pelo `.gitignore`. Ainda assim, a configuração web do Firebase acaba exposta no navegador de qualquer jeito, então o que protege os dados são as Security Rules. As regras abaixo deixam a leitura pública e limitam escrita e exclusão ao dono do anúncio.
 
-**Firestore**
+Firestore:
 
 ```
 rules_version = '2';
@@ -145,7 +105,7 @@ service cloud.firestore {
 }
 ```
 
-**Storage**
+Storage (imagens de até 5 MB, apenas JPEG e PNG):
 
 ```
 rules_version = '2';
@@ -161,7 +121,3 @@ service firebase.storage {
   }
 }
 ```
-
-## 👤 Autor
-
-Desenvolvido por **Bruno Fabbio**. [GitHub](https://github.com/bfabbio90)
